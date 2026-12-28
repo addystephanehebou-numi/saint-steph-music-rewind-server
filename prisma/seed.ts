@@ -25,13 +25,12 @@ async function main() {
     return;
   }
 
-  const [cover, d1, d2, d3, video, captions] = await Promise.all([
+  const [cover, d1, d2, d3, video] = await Promise.all([
     upload('cover.webp', 'image/webp', 'webp'),
     upload('demo-1.m4a', 'audio/mp4', 'm4a'),
     upload('demo-2.m4a', 'audio/mp4', 'm4a'),
     upload('demo-3.m4a', 'audio/mp4', 'm4a'),
     upload('video.mp4', 'video/mp4', 'mp4'),
-    upload('video.vtt', 'text/vtt', 'vtt'),
   ]);
   // A file row belongs to one demo, so demos 4 and 5 get their own copies.
   const [d4, d5] = await Promise.all([upload('demo-1.m4a', 'audio/mp4', 'm4a'), upload('demo-2.m4a', 'audio/mp4', 'm4a')]);
@@ -50,7 +49,7 @@ async function main() {
       favoriteLyric: "The line you couldn't stop singing", favoriteCreativeMoment: 'The idea that changed the song',
       funnyMoment: 'The thing that happened',
       nextChapterCTA: 'Your one line about what we make next',
-      videoFileId: video.id, captionsFileId: captions.id,
+      videoFileId: video.id,
       demos: {
         create: [
           { fileId: d1.id, rank: 1, title: 'Sample demo one', note: 'Why this one won', duration: 24 },

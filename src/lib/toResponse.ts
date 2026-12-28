@@ -9,7 +9,6 @@ export const rewindInclude = {
   demos: { include: { file: true }, orderBy: { rank: 'asc' } },
   photos: { include: { file: true } },
   videoFile: true,
-  captionsFile: true,
 } as const satisfies Prisma.RewindInclude;
 
 export type RewindRow = Prisma.RewindGetPayload<{ include: typeof rewindInclude }>;
@@ -25,11 +24,10 @@ export async function toResponse(r: RewindRow, now = Date.now()): Promise<Rewind
   const cover = r.photos.find((p) => p.kind === 'cover');
   const fav = r.photos.find((p) => p.kind === 'favorite');
 
-  const [coverUrl, favUrl, videoUrl, captionsUrl, demoUrls] = await Promise.all([
+  const [coverUrl, favUrl, videoUrl, demoUrls] = await Promise.all([
     sign(cover?.file),
     sign(fav?.file),
     sign(r.videoFile),
-    sign(r.captionsFile),
     Promise.all(r.demos.map((d) => signGet(d.file.storageKey))),
   ]);
 
@@ -70,6 +68,6 @@ export async function toResponse(r: RewindRow, now = Date.now()): Promise<Rewind
       moment: fav ? { caption: fav.caption, photoUrl: favUrl } : null,
     },
     nextChapter: r.nextChapterCTA,
-    video: videoUrl ? { url: videoUrl, captionsUrl } : null,
+    video: videoUrl ? { url: videoUrl } : null,
   };
 }

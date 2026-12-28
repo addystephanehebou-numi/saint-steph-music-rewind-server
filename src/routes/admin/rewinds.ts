@@ -55,12 +55,12 @@ const Demos = z.array(Demo).max(LIMITS.demosMax, `Up to ${LIMITS.demosMax} demos
 const Input = z.object({
   artist: Artist, headline: text(L.headline).min(1, 'Required'), coverFileId: id.nullable(),
   stats: Stats, identity: Identity, favorites: Favorites,
-  nextChapter: text(LIMITS.nextChapterCTA), videoFileId: id.nullable(), captionsFileId: id.nullable(), demos: Demos,
+  nextChapter: text(LIMITS.nextChapterCTA), videoFileId: id.nullable(), demos: Demos,
 }).strict();
 const Patch = z.object({
   artist: Artist.partial(), headline: Input.shape.headline, coverFileId: Input.shape.coverFileId,
   stats: Stats.partial(), identity: Identity.partial(), favorites: Favorites.partial(),
-  nextChapter: Input.shape.nextChapter, videoFileId: Input.shape.videoFileId, captionsFileId: Input.shape.captionsFileId, demos: Demos,
+  nextChapter: Input.shape.nextChapter, videoFileId: Input.shape.videoFileId, demos: Demos,
 }).partial().strict();
 
 function bad(issues: z.core.$ZodIssue[]) {
@@ -70,14 +70,14 @@ function bad(issues: z.core.$ZodIssue[]) {
 
 const include = {
   artist: true, demos: { include: { file: true }, orderBy: { rank: 'asc' } }, photos: { include: { file: true } },
-  videoFile: true, captionsFile: true,
+  videoFile: true,
 } as const satisfies Prisma.RewindInclude;
 type Row = Prisma.RewindGetPayload<{ include: typeof include }>;
 
 const link = (rewindId: string) => `${env.SITE_URL.replace(/\/$/, '')}/${rewindId}`;
 
 /** Which file types each slot takes. A file is checked before it's attached. */
-const SLOT_TYPES = { cover: ['image/webp', 'image/jpeg'], moment: ['image/webp', 'image/jpeg'], video: ['video/mp4'], captions: ['text/vtt'], demo: ['audio/mp4'] } as const;
+const SLOT_TYPES = { cover: ['image/webp', 'image/jpeg'], moment: ['image/webp', 'image/jpeg'], video: ['video/mp4'], demo: ['audio/mp4'] } as const;
 type Slot = keyof typeof SLOT_TYPES;
 
 async function checkFiles(tx: Prisma.TransactionClient, wanted: { slot: Slot; id: string; field: string }[]) {
@@ -98,7 +98,6 @@ function missingOf(r: Row): string[] {
   if (!r.demos.length) m.push('demos');
   if (!r.nextChapterCTA) m.push('2027 line');
   if (!r.videoFileId) m.push('video');
-  else if (!r.captionsFileId) m.push('captions');
   const fav = r.photos.find((p) => p.kind === 'favorite');
   if (!r.favoriteLyric && !r.favoriteCreativeMoment && !r.funnyMoment && !fav) m.push('a favorite');
   if (!(r.heroStatLabel && r.heroStatValue) && !r.firstDay) m.push('hero stat or first day');
@@ -107,7 +106,7 @@ function missingOf(r: Row): string[] {
 
 async function toAdmin(r: Row): Promise<AdminRewind> {
   const cover = r.photos.find((p) => p.kind === 'cover'), fav = r.photos.find((p) => p.kind === 'favorite');
-  const all = [cover?.file, fav?.file, r.videoFile, r.captionsFile, ...r.demos.map((d) => d.file)].filter((f) => f != null);
+  const all = [cover?.file, fav?.file, r.videoFile, ...r.demos.map((d) => d.file)].filter((f) => f != null);
   const files: Record<string, AdminFile> = {};
   await Promise.all(all.map(async (f) => {
     files[f.id] = { id: f.id, name: f.name, type: f.type as UploadType, size: f.size, url: await signGet(f.storageKey, 3600) };
@@ -128,7 +127,7 @@ async function toAdmin(r: Row): Promise<AdminRewind> {
       rising: { sign: r.risingSign, description: r.risingSignDescription },
     },
     favorites: { lyric: r.favoriteLyric, creativeMoment: r.favoriteCreativeMoment, funnyMoment: r.funnyMoment, momentCaption: fav?.caption ?? null, momentFileId: fav?.fileId ?? null },
-    nextChapter: r.nextChapterCTA, videoFileId: r.videoFileId, captionsFileId: r.captionsFileId,
+    nextChapter: r.nextChapterCTA, videoFileId: r.videoFileId,
     demos: r.demos.map((d) => ({ fileId: d.fileId, title: d.title, rank: d.rank, note: d.note, duration: d.duration })),
   };
 }
@@ -142,7 +141,6 @@ function columns(p: Sections): Prisma.RewindUncheckedUpdateInput {
   if (p.headline !== undefined) c.openingHeadline = p.headline;
   if (p.nextChapter !== undefined) c.nextChapterCTA = p.nextChapter;
   if (p.videoFileId !== undefined) c.videoFileId = p.videoFileId;
-  if (p.captionsFileId !== undefined) c.captionsFileId = p.captionsFileId;
   const s = p.stats;
   if (s) {
     if (s.heroLabel !== undefined) c.heroStatLabel = s.heroLabel;
@@ -182,7 +180,6 @@ function filesIn(p: Sections) {
   if (p.coverFileId) w.push({ slot: 'cover', id: p.coverFileId, field: 'coverFileId' });
   if (p.favorites?.momentFileId) w.push({ slot: 'moment', id: p.favorites.momentFileId, field: 'favorites.momentFileId' });
   if (p.videoFileId) w.push({ slot: 'video', id: p.videoFileId, field: 'videoFileId' });
-  if (p.captionsFileId) w.push({ slot: 'captions', id: p.captionsFileId, field: 'captionsFileId' });
   p.demos?.forEach((d, i) => w.push({ slot: 'demo', id: d.fileId, field: `demos.${i}.fileId` }));
   return w;
 }
@@ -211,7 +208,7 @@ async function writeChildren(tx: Prisma.TransactionClient, rewindId: string, p: 
 async function sweep(fileIds: string[]) {
   if (!fileIds.length) return;
   const loose = await db().file.findMany({
-    where: { id: { in: fileIds }, videoFor: null, captionsFor: null, demo: null, photo: null },
+    where: { id: { in: fileIds }, videoFor: null, demo: null, photo: null },
     select: { id: true, storageKey: true },
   });
   if (!loose.length) return;
@@ -220,7 +217,7 @@ async function sweep(fileIds: string[]) {
 }
 
 const fileIdsOf = (r: Row) =>
-  [r.videoFileId, r.captionsFileId, ...r.photos.map((p) => p.fileId), ...r.demos.map((d) => d.fileId)].filter((x): x is string => !!x);
+  [r.videoFileId, ...r.photos.map((p) => p.fileId), ...r.demos.map((d) => d.fileId)].filter((x): x is string => !!x);
 
 // ---------- Routes ----------
 export async function rewindRoutes(app: FastifyInstance) {

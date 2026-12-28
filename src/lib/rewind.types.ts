@@ -45,7 +45,7 @@ export interface RewindResponse {
     moment: { caption: string | null; photoUrl: MediaUrl | null } | null;
   };
   nextChapter: string;
-  video: { url: MediaUrl; captionsUrl: MediaUrl | null } | null;
+  video: { url: MediaUrl } | null;
 }
 
 /** POST /api/rewinds/:rewindId/events */
@@ -54,7 +54,7 @@ export type EventRequest =
   | { type: Exclude<EventType, 'card_seen'>; sessionId: string };
 
 export const ALLOWED_UPLOADS = {
-  'image/webp': 'webp', 'image/jpeg': 'jpg', 'audio/mp4': 'm4a', 'video/mp4': 'mp4', 'text/vtt': 'vtt',
+  'image/webp': 'webp', 'image/jpeg': 'jpg', 'audio/mp4': 'm4a', 'video/mp4': 'mp4',
 } as const;
 export type UploadType = keyof typeof ALLOWED_UPLOADS;
 

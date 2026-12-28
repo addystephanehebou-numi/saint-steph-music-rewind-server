@@ -6,12 +6,12 @@ import { ALLOWED_UPLOADS, type UploadType, type UploadUrlResponse } from '../../
 import { signPut, storageKey } from '../../s3.js';
 
 const MB = 1024 * 1024;
-/** Image 2 MB, clip 2 MB, video 60 MB, captions 100 KB. */
+/** Image 2 MB, clip 2 MB, video 60 MB. */
 const MAX_SIZE: Record<UploadType, number> = {
-  'image/webp': 2 * MB, 'image/jpeg': 2 * MB, 'audio/mp4': 2 * MB, 'video/mp4': 60 * MB, 'text/vtt': 100 * 1024,
+  'image/webp': 2 * MB, 'image/jpeg': 2 * MB, 'audio/mp4': 2 * MB, 'video/mp4': 60 * MB,
 };
 const LABEL: Record<UploadType, string> = {
-  'image/webp': 'Images', 'image/jpeg': 'Images', 'audio/mp4': 'Clips', 'video/mp4': 'Videos', 'text/vtt': 'Captions',
+  'image/webp': 'Images', 'image/jpeg': 'Images', 'audio/mp4': 'Clips', 'video/mp4': 'Videos',
 };
 /** What iPhones tend to hand you instead. */
 const CONVERT: Record<string, string> = {

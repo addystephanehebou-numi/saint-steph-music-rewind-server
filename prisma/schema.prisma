@@ -130,8 +130,6 @@ model Rewind {
   // Nullable so a Rewind can be saved before its video exists.
   videoFileId    String? @unique @db.Uuid
   videoFile      File?   @relation("RewindVideo", fields: [videoFileId], references: [id])
-  captionsFileId String? @unique @db.Uuid
-  captionsFile   File?   @relation("RewindCaptions", fields: [captionsFileId], references: [id])
 
   demos     SongDemo[]
   photos    Photo[]
@@ -152,7 +150,6 @@ model File {
   createdAt  DateTime @default(now())
 
   videoFor    Rewind?   @relation("RewindVideo")
-  captionsFor Rewind?   @relation("RewindCaptions")
   demo        SongDemo?
   photo       Photo?
 }

@@ -21,8 +21,8 @@ const row = {
   playerBuild: 'Floor General', playerPosition: 'PG', height: `5'7"`, signatureSkillGift: 'Fire Vocals',
   sunSign: 'leo', sunSignDescription: 'Core style', moonSign: 'pisces', moonSignDescription: 'Songwriting soul', risingSign: 'cancer', risingSignDescription: 'Brand',
   favoriteLyric: 'A line', favoriteCreativeMoment: null, funnyMoment: null, nextChapterCTA: 'Next',
-  videoFileId: 'v0000000-0000-4000-8000-000000000000', captionsFileId: null,
-  videoFile: file('v0000000-0000-4000-8000-000000000000', 'mp4'), captionsFile: null,
+  videoFileId: 'v0000000-0000-4000-8000-000000000000',
+  videoFile: file('v0000000-0000-4000-8000-000000000000', 'mp4'),
   demos: [{ id: 'd1', rewindId: 'r', fileId: 'f1', title: 'One', rank: 1, note: null, duration: 24, file: file('f1', 'm4a') }],
   photos: [
     { id: 'p1', rewindId: 'r', kind: 'cover', fileId: 'c1', caption: null, file: file('c1', 'webp') },
@@ -43,7 +43,7 @@ test('the public response carries no private fields', async () => {
   assert.equal(r.stats.firstDay, '2026-03-14');
   assert.match(r.demos[0].url, /^https:\/\/test-bucket\.s3\.us-east-2\.amazonaws\.com\/.+X-Amz-Expires=43200/);
   assert.deepEqual(r.favorites.moment, { caption: 'Words only', photoUrl: null });
-  assert.equal(r.video?.captionsUrl, null);
+  assert.deepEqual(Object.keys(r.video ?? {}), ['url']);
   assert.ok(Date.parse(r.mediaExpiresAt) > Date.now() + 11.9 * 3600_000);
 });
 
