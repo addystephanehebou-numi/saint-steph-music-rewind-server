@@ -1,0 +1,193 @@
+// Saint Steph Rewind V1. Validated with Prisma 7.10.
+// Score minimums and event rules are database checks: see prisma/checks.sql.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  male
+  female
+}
+
+enum ArtistRole {
+  artist
+  producer
+  songwriter
+}
+
+enum Position {
+  PG
+  SG
+  SF
+  PF
+  C
+}
+
+enum ZodiacSign {
+  aries
+  taurus
+  gemini
+  cancer
+  leo
+  virgo
+  libra
+  scorpio
+  sagittarius
+  capricorn
+  aquarius
+  pisces
+}
+
+enum PhotoKind {
+  cover
+  favorite
+}
+
+enum EventType {
+  opened
+  card_seen
+  finished
+}
+
+enum CardType {
+  cover
+  stats
+  demos
+  identity
+  favorites
+  next_chapter
+  video
+}
+
+/// A person. Carries over from year to year.
+model Artist {
+  id        String     @id @default(uuid(4)) @db.Uuid
+  name      String
+  gender    Gender // For V2. Never returned by the public API.
+  role      ArtistRole // For V2. Nothing on screen uses it yet.
+  hairstyle String // key of HAIRSTYLES
+  skinTone  String // key of SKIN_TONES
+  rewinds   Rewind[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+/// One artist's record for one year. This id is the private link.
+model Rewind {
+  id       String @id @default(uuid(4)) @db.Uuid
+  artistId String @db.Uuid
+  artist   Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  year     Int    @default(2026)
+
+  openingHeadline String
+
+  // Our Stats. Everything here is optional; low-data artists lead with firstDay.
+  heroStatLabel            String?
+  heroStatValue            String?
+  firstDay                 DateTime? @db.Date
+  mood                     String?
+  signatureKey             String?
+  signatureTempoRangeStart Int?
+  signatureTempoRangeEnd   Int?
+  busiestMonth             String?
+  firstRecordTitle         String?
+  oneLinerAboutHours       String?
+
+  // Build and Zodiac
+  overallRating         Int
+  attribute1Rating      Int
+  attribute2Rating      Int
+  attribute3Rating      Int
+  attribute4Rating      Int
+  attribute5Rating      Int
+  playerBuild           String
+  playerPosition        Position
+  height                String // 6'1"
+  signatureSkillGift    String
+  sunSign               ZodiacSign
+  sunSignDescription    String     @default("Core style")
+  moonSign              ZodiacSign
+  moonSignDescription   String     @default("Songwriting soul")
+  risingSign            ZodiacSign
+  risingSignDescription String     @default("Brand")
+
+  // Top Favorites. The favorite moment is the photo with kind = favorite.
+  favoriteLyric          String?
+  favoriteCreativeMoment String?
+  funnyMoment            String?
+
+  nextChapterCTA String
+
+  // Nullable so a Rewind can be saved before its video exists.
+  videoFileId    String? @unique @db.Uuid
+  videoFile      File?   @relation("RewindVideo", fields: [videoFileId], references: [id])
+  captionsFileId String? @unique @db.Uuid
+  captionsFile   File?   @relation("RewindCaptions", fields: [captionsFileId], references: [id])
+
+  demos     SongDemo[]
+  photos    Photo[]
+  events    Event[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([artistId, year])
+}
+
+/// Metadata only. The bytes live in S3 under storageKey.
+model File {
+  id         String   @id @default(uuid(4)) @db.Uuid
+  name       String
+  storageKey String   @unique
+  type       String // see ALLOWED_UPLOADS
+  size       Int
+  createdAt  DateTime @default(now())
+
+  videoFor    Rewind?   @relation("RewindVideo")
+  captionsFor Rewind?   @relation("RewindCaptions")
+  demo        SongDemo?
+  photo       Photo?
+}
+
+model SongDemo {
+  id       String  @id @default(uuid(4)) @db.Uuid
+  rewindId String  @db.Uuid
+  rewind   Rewind  @relation(fields: [rewindId], references: [id], onDelete: Cascade)
+  fileId   String  @unique @db.Uuid
+  file     File    @relation(fields: [fileId], references: [id])
+  title    String
+  rank     Int // 1 is the favorite
+  note     String?
+  duration Int // seconds
+
+  @@unique([rewindId, rank])
+}
+
+model Photo {
+  id       String    @id @default(uuid(4)) @db.Uuid
+  rewindId String    @db.Uuid
+  rewind   Rewind    @relation(fields: [rewindId], references: [id], onDelete: Cascade)
+  kind     PhotoKind
+  fileId   String?   @unique @db.Uuid // null = a favorite moment with words but no picture
+  file     File?     @relation(fields: [fileId], references: [id])
+  caption  String?
+
+  @@unique([rewindId, kind])
+}
+
+model Event {
+  id        String    @id @default(uuid(4)) @db.Uuid
+  rewindId  String    @db.Uuid
+  rewind    Rewind    @relation(fields: [rewindId], references: [id], onDelete: Cascade)
+  type      EventType
+  cardType  CardType? // only for card_seen
+  sessionId String    @db.Uuid
+  createdAt DateTime  @default(now())
+
+  @@index([rewindId, createdAt])
+}
