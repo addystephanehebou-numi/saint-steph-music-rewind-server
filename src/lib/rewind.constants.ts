@@ -64,7 +64,7 @@ export type EventType = (typeof EVENT_TYPES)[number];
 
 export const LIMITS = {
   overallMin: 92, attributeMin: 88, ratingMax: 99,
-  demosMax: 8, clipSecondsMax: 30,
+  demosMax: 8, clipSecondsMax: 60,
   favoriteLyric: 60, favoriteCreativeMoment: 50, funnyMoment: 50, photoCaption: 25, nextChapterCTA: 70,
 } as const;
 

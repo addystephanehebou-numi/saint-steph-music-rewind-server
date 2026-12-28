@@ -9,7 +9,7 @@ ALTER TABLE "Rewind"
     "signatureTempoRangeEnd" IS NULL OR "signatureTempoRangeEnd" >= "signatureTempoRangeStart");
 ALTER TABLE "SongDemo"
   ADD CONSTRAINT rank_range CHECK ("rank" BETWEEN 1 AND 8),
-  ADD CONSTRAINT clip_length CHECK ("duration" BETWEEN 1 AND 30);
+  ADD CONSTRAINT clip_length CHECK ("duration" BETWEEN 1 AND 60);
 ALTER TABLE "Photo"
   ADD CONSTRAINT photo_has_content CHECK ("fileId" IS NOT NULL OR ("kind" = 'favorite' AND "caption" IS NOT NULL));
 ALTER TABLE "Event"
