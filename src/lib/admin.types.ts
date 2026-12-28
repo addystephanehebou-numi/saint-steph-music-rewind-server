@@ -1,6 +1,6 @@
 // The admin API's shapes. Shared with the frontend: keep both copies identical (a server test checks).
-import type { CardType, Hairstyle, Position, SkinTone, ZodiacSign } from './rewind.constants';
-import type { UploadType } from './rewind.types';
+import type { CardType, Hairstyle, Position, SkinTone, ZodiacSign } from './rewind.constants.js';
+import type { UploadType } from './rewind.types.js';
 
 export const GENDERS = ['male', 'female'] as const;
 export const ROLES = ['artist', 'producer', 'songwriter'] as const;

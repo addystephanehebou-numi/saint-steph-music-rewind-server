@@ -1,7 +1,7 @@
-import type { RewindResponse } from './rewind.types';
-import type { Hairstyle, SkinTone } from './rewind.constants';
-import type { Prisma } from '../generated/prisma/client';
-import { PLAYBACK_SECONDS, signGet } from '../s3';
+import type { RewindResponse } from './rewind.types.js';
+import type { Hairstyle, SkinTone } from './rewind.constants.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { PLAYBACK_SECONDS, signGet } from '../s3.js';
 
 /** Everything GET /api/rewinds/:id needs, in one query. */
 export const rewindInclude = {

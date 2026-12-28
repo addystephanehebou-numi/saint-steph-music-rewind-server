@@ -1,5 +1,5 @@
-import { env } from './env';
-import { buildApp } from './app';
+import { env } from './env.js';
+import { buildApp } from './build-app.js';
 
 const app = buildApp();
 

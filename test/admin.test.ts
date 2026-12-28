@@ -8,7 +8,7 @@ process.env.SITE_URL = 'http://localhost:3000';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-const { buildApp } = await import('../src/app');
+const { buildApp } = await import('../src/build-app.js');
 
 const RID = '5b1c8a3e-1d2f-4a6b-9c8d-7e6f5a4b3c2d';
 const ORIGIN = { origin: 'http://localhost:3000' };

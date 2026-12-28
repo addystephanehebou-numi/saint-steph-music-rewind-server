@@ -4,9 +4,9 @@
 import { readFileSync, statSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
-import { db, closeDb } from '../src/db';
-import { env } from '../src/env';
-import { putObject, storageKey } from '../src/s3';
+import { db, closeDb } from '../src/db.js';
+import { env } from '../src/env.js';
+import { putObject, storageKey } from '../src/s3.js';
 
 const SAMPLE = resolve(process.env.SAMPLE_DIR ?? '../saint-steph-music-rewind-client-web/public/sample');
 

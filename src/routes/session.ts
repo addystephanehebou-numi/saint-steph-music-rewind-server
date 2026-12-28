@@ -1,6 +1,6 @@
 import { createHmac, scrypt, timingSafeEqual } from 'node:crypto';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { env } from '../env';
+import { env } from '../env.js';
 
 // The admin session: one signed, HttpOnly cookie. No session table: the cookie carries its own expiry, signed with SESSION_SECRET.
 export const COOKIE = 'rw_admin';

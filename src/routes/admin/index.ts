@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { env } from '../../env';
-import { checkPassword, clearSession, isAdmin, setSession } from '../session';
-import { fileRoutes } from './files';
-import { rewindRoutes } from './rewinds';
+import { env } from '../../env.js';
+import { checkPassword, clearSession, isAdmin, setSession } from '../session.js';
+import { fileRoutes } from './files.js';
+import { rewindRoutes } from './rewinds.js';
 
 /** Wrong passwords per address. In memory: enough for one admin, and it resets with the process. */
 const failures = new Map<string, { n: number; since: number }>();

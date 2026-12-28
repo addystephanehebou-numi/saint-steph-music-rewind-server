@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { db } from '../db';
-import { CARDS, EVENT_TYPES } from '../lib/rewind.constants';
-import { rewindInclude, toResponse } from '../lib/toResponse';
-import { isAdmin } from './session';
+import { db } from '../db.js';
+import { CARDS, EVENT_TYPES } from '../lib/rewind.constants.js';
+import { rewindInclude, toResponse } from '../lib/toResponse.js';
+import { isAdmin } from './session.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const NOT_FOUND = { error: 'Not found' };

@@ -1,15 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { db } from '../../db';
-import { env } from '../../env';
-import { CARDS, HAIRSTYLES, LIMITS, POSITIONS, SKIN_TONES, ZODIAC_SIGNS } from '../../lib/rewind.constants';
-import type { UploadType } from '../../lib/rewind.types';
+import { db } from '../../db.js';
+import { env } from '../../env.js';
+import { CARDS, HAIRSTYLES, LIMITS, POSITIONS, SKIN_TONES, ZODIAC_SIGNS } from '../../lib/rewind.constants.js';
+import type { UploadType } from '../../lib/rewind.types.js';
 import {
   ADMIN_LIMITS as L, GENDERS, ROLES,
   type AdminFile, type AdminListItem, type AdminRewind, type AdminRewindInput,
-} from '../../lib/admin.types';
-import type { Prisma } from '../../generated/prisma/client';
-import { deleteObjects, signGet } from '../../s3';
+} from '../../lib/admin.types.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { deleteObjects, signGet } from '../../s3.js';
 
 // ---------- Validation: every body through Zod, with LIMITS from the shared constants ----------
 const text = (max: number) => z.string().trim().max(max, `Up to ${max} characters`);

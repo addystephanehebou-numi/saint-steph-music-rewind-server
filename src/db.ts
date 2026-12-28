@@ -1,6 +1,6 @@
 import { PrismaNeon } from '@prisma/adapter-neon';
-import { PrismaClient } from './generated/prisma/client';
-import { env } from './env';
+import { PrismaClient } from './generated/prisma/client.js';
+import { env } from './env.js';
 
 // One client per server process, connected through Neon's pooled URL.
 let client: PrismaClient | undefined;

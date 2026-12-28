@@ -1,6 +1,6 @@
 import { DeleteObjectsCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { env } from './env';
+import { env } from './env.js';
 
 /** Playback links last 12 hours; the response says when, in mediaExpiresAt. */
 export const PLAYBACK_SECONDS = 12 * 60 * 60;
@@ -10,9 +10,15 @@ export const UPLOAD_SECONDS = 10 * 60;
 let client: S3Client | undefined;
 function s3() {
   if (!client) {
-    if (!env.AWS_REGION || !env.S3_BUCKET) throw new Error('S3 is not configured');
+    if (!env.S3_REGION || !env.S3_BUCKET || !env.S3_ACCESS_KEY_ID || !env.S3_SECRET_ACCESS_KEY) throw new Error('S3 is not configured');
     // Newer SDKs add a checksum to signed uploads, which browsers can't send. Only add it when S3 requires one.
-    client = new S3Client({ region: env.AWS_REGION, requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' });
+    // Credentials are passed explicitly so the host's own AWS environment is never picked up by mistake.
+    client = new S3Client({
+      region: env.S3_REGION,
+      credentials: { accessKeyId: env.S3_ACCESS_KEY_ID, secretAccessKey: env.S3_SECRET_ACCESS_KEY },
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
+    });
   }
   return client;
 }

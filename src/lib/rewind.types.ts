@@ -1,4 +1,4 @@
-import type { CardType, EventType, Hairstyle, Position, SkinTone, ZodiacSign } from './rewind.constants';
+import type { CardType, EventType, Hairstyle, Position, SkinTone, ZodiacSign } from './rewind.constants.js';
 
 /** A file the browser can load now. URLs are pre-signed and expire; refetch the Rewind if one fails. */
 export type MediaUrl = string;

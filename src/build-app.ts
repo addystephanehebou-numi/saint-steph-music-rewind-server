@@ -1,7 +1,7 @@
 import Fastify, { type FastifyServerOptions } from 'fastify';
-import { healthRoutes } from './routes/health';
-import { publicRoutes } from './routes/public';
-import { adminRoutes } from './routes/admin';
+import { healthRoutes } from './routes/health.js';
+import { publicRoutes } from './routes/public.js';
+import { adminRoutes } from './routes/admin/index.js';
 
 // Everything the server answers lives under /api. The frontend proxies /api/* here,
 // so the browser sees one origin: no CORS, and the admin cookie stays same-site.

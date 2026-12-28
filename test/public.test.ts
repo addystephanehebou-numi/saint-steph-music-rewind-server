@@ -1,13 +1,13 @@
 // Fake, offline S3 settings: signing a URL is local math, so no network or real keys are used.
-process.env.AWS_REGION = 'us-east-2';
+process.env.S3_REGION = 'us-east-2';
 process.env.S3_BUCKET = 'test-bucket';
-process.env.AWS_ACCESS_KEY_ID = 'AKIATESTTESTTESTTEST';
-process.env.AWS_SECRET_ACCESS_KEY = 'test-secret-test-secret-test-secret-test';
+process.env.S3_ACCESS_KEY_ID = 'AKIATESTTESTTESTTEST';
+process.env.S3_SECRET_ACCESS_KEY = 'test-secret-test-secret-test-secret-test';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-const { buildApp } = await import('../src/app');
-const { toResponse } = await import('../src/lib/toResponse');
+const { buildApp } = await import('../src/build-app.js');
+const { toResponse } = await import('../src/lib/toResponse.js');
 
 const file = (id: string, ext: string) => ({ id, name: `x.${ext}`, storageKey: `rewinds/2026/${id}.${ext}`, type: 'x', size: 1, createdAt: new Date() });
 

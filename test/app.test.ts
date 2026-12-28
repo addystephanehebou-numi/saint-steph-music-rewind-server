@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildApp } from '../src/app';
+import { buildApp } from '../src/build-app.js';
 
 test('health answers with privacy headers', async (t) => {
   const app = buildApp();

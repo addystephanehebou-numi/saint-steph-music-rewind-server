@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { db } from '../../db';
-import { ALLOWED_UPLOADS, type UploadType, type UploadUrlResponse } from '../../lib/rewind.types';
-import { signPut, storageKey } from '../../s3';
+import { db } from '../../db.js';
+import { ALLOWED_UPLOADS, type UploadType, type UploadUrlResponse } from '../../lib/rewind.types.js';
+import { signPut, storageKey } from '../../s3.js';
 
 const MB = 1024 * 1024;
 /** Image 2 MB, clip 2 MB, video 60 MB, captions 100 KB. */
