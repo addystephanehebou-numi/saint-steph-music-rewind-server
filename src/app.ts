@@ -1,6 +1,7 @@
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import { healthRoutes } from './routes/health';
 import { publicRoutes } from './routes/public';
+import { adminRoutes } from './routes/admin';
 
 // Everything the server answers lives under /api. The frontend proxies /api/* here,
 // so the browser sees one origin: no CORS, and the admin cookie stays same-site.
@@ -23,6 +24,7 @@ export function buildApp(opts: FastifyServerOptions = {}) {
 
   app.register(healthRoutes, { prefix: '/api' });
   app.register(publicRoutes, { prefix: '/api' });
+  app.register(adminRoutes, { prefix: '/api/admin' });
 
   app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: 'Not found' }));
   app.setErrorHandler<Error & { statusCode?: number }>((err, req, reply) => {
