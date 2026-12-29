@@ -1,6 +1,6 @@
 [
   {
-    "AllowedOrigins": ["https://rewind.saintstephmusic.com", "http://localhost:3000"],
+    "AllowedOrigins": ["https://rewind.saintstephmusic.com", "https://saint-steph-music-rewind-client-web.vercel.app", "http://localhost:3000"],
     "AllowedMethods": ["GET", "HEAD", "PUT"],
     "AllowedHeaders": ["content-type", "range"],
     "ExposeHeaders": ["ETag", "Content-Length", "Content-Range", "Accept-Ranges"],
