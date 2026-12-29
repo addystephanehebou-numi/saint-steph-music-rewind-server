@@ -27,6 +27,8 @@ export interface RewindResponse {
   /** Sorted by rank. 1 is the favorite. One to eight. */
   demos: { id: string; title: string; rank: number; note: string | null; duration: number; url: MediaUrl }[];
   identity: {
+    /** Show only the Zodiac: no picker, no Build, no switch between them. */
+    zodiacOnly: boolean;
     overall: number;
     /** Same order as ATTRIBUTES. */
     attributes: [number, number, number, number, number];

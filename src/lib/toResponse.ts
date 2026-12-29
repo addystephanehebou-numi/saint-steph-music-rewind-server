@@ -51,6 +51,7 @@ export async function toResponse(r: RewindRow, now = Date.now()): Promise<Rewind
     },
     demos: r.demos.map((d, i) => ({ id: d.id, title: d.title, rank: d.rank, note: d.note, duration: d.duration, url: demoUrls[i] })),
     identity: {
+      zodiacOnly: r.artist.gender === 'female',
       overall: r.overallRating,
       attributes: [r.attribute1Rating, r.attribute2Rating, r.attribute3Rating, r.attribute4Rating, r.attribute5Rating],
       build: r.playerBuild,

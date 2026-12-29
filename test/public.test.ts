@@ -47,6 +47,12 @@ test('the public response carries no private fields', async () => {
   assert.ok(Date.parse(r.mediaExpiresAt) > Date.now() + 11.9 * 3600_000);
 });
 
+test('female artists get the Zodiac only', async () => {
+  assert.equal((await toResponse(row as never)).identity.zodiacOnly, true);
+  const male = { ...row, artist: { ...row.artist, gender: 'male' } };
+  assert.equal((await toResponse(male as never)).identity.zodiacOnly, false);
+});
+
 test('a badly formed id is a 404, with no database needed', async (t) => {
   const app = buildApp();
   t.after(() => app.close());
