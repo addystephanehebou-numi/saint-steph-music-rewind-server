@@ -1,7 +1,9 @@
+// Vercel only accepts an entrypoint that imports fastify itself, so keep this import here.
+import type { FastifyInstance } from 'fastify';
 import { env } from './env.js';
 import { buildApp } from './build-app.js';
 
-const app = buildApp();
+const app: FastifyInstance = buildApp();
 
 try {
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
